@@ -5,6 +5,7 @@ import { useReadingList } from '../context/ReadingListContext.jsx'
 function Navbar() {
   const { count } = useReadingList()
   const [user, setUser] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -44,6 +45,11 @@ function Navbar() {
     navigate('/login')
   }
 
+  const isLibrarian = user?.role === 'LIBRARIAN'
+
+  const activeLinkStyle = { color: '#2563eb' }
+  const linkStyle = { textDecoration: 'none', color: '#4b5563', fontWeight: '600', fontSize: '0.94rem' }
+
   return (
     <nav
       style={{
@@ -69,47 +75,88 @@ function Navbar() {
         {/* Brand */}
         <Link
           to="/"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            textDecoration: 'none',
-            color: '#111827',
-            fontWeight: '700',
-            fontSize: '1.25rem',
-          }}
+          style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', color: '#111827', fontWeight: '700', fontSize: '1.25rem' }}
         >
           <span>📚</span>
           <span>OpenLibrary</span>
         </Link>
 
-        {/* Links */}
+        {/* Nav links */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
           <Link
             to="/"
-            style={{
-              textDecoration: 'none',
-              color: location.pathname === '/' ? '#2563eb' : '#4b5563',
-              fontWeight: '600',
-              fontSize: '0.94rem',
-            }}
+            style={{ ...linkStyle, ...(location.pathname === '/' ? activeLinkStyle : {}) }}
           >
             Catalog
           </Link>
 
           <Link
             to="/booking"
-            style={{
-              textDecoration: 'none',
-              color: location.pathname.startsWith('/book') ? '#2563eb' : '#4b5563',
-              fontWeight: '600',
-              fontSize: '0.94rem',
-            }}
+            style={{ ...linkStyle, ...(location.pathname.startsWith('/booking') || location.pathname.startsWith('/spaces') ? activeLinkStyle : {}) }}
           >
             Book a Space
           </Link>
 
-          {/* Reading List counter button */}
+          {/* Librarian admin dropdown */}
+          {isLibrarian && (
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                style={{
+                  ...linkStyle,
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  padding: 0,
+                  color: location.pathname.startsWith('/manage') ? '#2563eb' : '#4b5563',
+                }}
+              >
+                🛠 Admin <span style={{ fontSize: '0.7rem' }}>{menuOpen ? '▲' : '▼'}</span>
+              </button>
+              {menuOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 10px)',
+                    right: 0,
+                    background: '#fff',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px',
+                    boxShadow: '0 4px 16px rgba(0,0,0,0.1)',
+                    minWidth: '180px',
+                    zIndex: 100,
+                    overflow: 'hidden',
+                  }}
+                  onMouseLeave={() => setMenuOpen(false)}
+                >
+                  <Link
+                    to="/manage/books"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ display: 'block', padding: '12px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem', borderBottom: '1px solid #f3f4f6' }}
+                    onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
+                    onMouseLeave={(e) => (e.target.style.background = '')}
+                  >
+                    📚 Manage Books
+                  </Link>
+                  <Link
+                    to="/manage/genres"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ display: 'block', padding: '12px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem' }}
+                    onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
+                    onMouseLeave={(e) => (e.target.style.background = '')}
+                  >
+                    🗂️ Manage Genres
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Reading list */}
           <Link
             to="/reading-list"
             style={{
@@ -123,10 +170,9 @@ function Navbar() {
               color: '#1f2937',
               fontWeight: '600',
               fontSize: '0.9rem',
-              transition: 'background-color 0.15s',
             }}
           >
-            <span>📖 Reading List</span>
+            <span>📖 List</span>
             <span
               style={{
                 display: 'inline-flex',
@@ -153,27 +199,20 @@ function Navbar() {
                 style={{
                   fontSize: '0.88rem',
                   color: '#374151',
-                  background: '#f9fafb',
+                  background: isLibrarian ? '#eff6ff' : '#f9fafb',
                   padding: '4px 10px',
                   borderRadius: '6px',
-                  border: '1px solid #e5e7eb',
+                  border: `1px solid ${isLibrarian ? '#bfdbfe' : '#e5e7eb'}`,
+                  fontWeight: isLibrarian ? '700' : '500',
                 }}
+                title={isLibrarian ? 'Librarian account' : 'Patron account'}
               >
-                👤 {user.name || user.email || 'Member'}
+                {isLibrarian ? '🔑' : '👤'} {user.name || user.email || 'Member'}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  border: '1px solid #d1d5db',
-                  background: '#ffffff',
-                  color: '#4b5563',
-                  fontSize: '0.88rem',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                }}
+                style={{ padding: '6px 12px', borderRadius: '6px', border: '1px solid #d1d5db', background: '#ffffff', color: '#4b5563', fontSize: '0.88rem', fontWeight: '600', cursor: 'pointer' }}
               >
                 Sign Out
               </button>
@@ -182,27 +221,13 @@ function Navbar() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <Link
                 to="/login"
-                style={{
-                  textDecoration: 'none',
-                  color: '#374151',
-                  fontWeight: '600',
-                  fontSize: '0.92rem',
-                  padding: '6px 10px',
-                }}
+                style={{ textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.92rem', padding: '6px 10px' }}
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                style={{
-                  textDecoration: 'none',
-                  background: '#2563eb',
-                  color: '#ffffff',
-                  fontWeight: '600',
-                  fontSize: '0.92rem',
-                  padding: '7px 14px',
-                  borderRadius: '6px',
-                }}
+                style={{ textDecoration: 'none', background: '#2563eb', color: '#ffffff', fontWeight: '600', fontSize: '0.92rem', padding: '7px 14px', borderRadius: '6px' }}
               >
                 Register
               </Link>
