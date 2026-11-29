@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import axios from 'axios'
+import { useReadingList } from '../context/ReadingListContext.jsx'
 
 const API = import.meta.env.VITE_API_URL
 
@@ -9,6 +10,9 @@ function BookDetail() {
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const { isInList, addBook, removeBook } = useReadingList()
+  const inList = book ? isInList(book.id) : false
 
   useEffect(() => {
     setLoading(true)
@@ -48,6 +52,14 @@ function BookDetail() {
       ? `${book.availableCopies} of ${book.totalCopies} available`
       : 'All copies checked out'
 
+  const handleToggleReadingList = () => {
+    if (inList) {
+      removeBook(book.id)
+    } else {
+      addBook(book)
+    }
+  }
+
   return (
     <div style={{ maxWidth: '800px', margin: '48px auto', padding: '0 16px' }}>
       <Link
@@ -67,25 +79,42 @@ function BookDetail() {
           boxShadow: '0 1px 4px rgba(0,0,0,0.06)',
         }}
       >
-        {/* Genre badge */}
-        {book.genre && (
-          <span
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
+          {book.genre ? (
+            <span
+              style={{
+                display: 'inline-block',
+                background: '#eff6ff',
+                color: '#1d4ed8',
+                borderRadius: '20px',
+                padding: '3px 12px',
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+            >
+              {book.genre.name}
+            </span>
+          ) : <span />}
+
+          <button
+            type="button"
+            onClick={handleToggleReadingList}
             style={{
-              display: 'inline-block',
-              background: '#eff6ff',
-              color: '#1d4ed8',
-              borderRadius: '20px',
-              padding: '3px 12px',
-              fontSize: '0.8rem',
+              padding: '8px 16px',
+              borderRadius: '8px',
+              border: inList ? '1px solid #f59e0b' : '1px solid #2563eb',
+              background: inList ? '#fef3c7' : '#2563eb',
+              color: inList ? '#92400e' : '#ffffff',
+              fontSize: '0.9rem',
               fontWeight: '600',
-              marginBottom: '16px',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
+              cursor: 'pointer',
             }}
           >
-            {book.genre.name}
-          </span>
-        )}
+            {inList ? '✓ In Reading List (Remove)' : '+ Add to Reading List'}
+          </button>
+        </div>
 
         <h1 style={{ fontSize: '2rem', fontWeight: '700', marginBottom: '8px' }}>
           {book.title}

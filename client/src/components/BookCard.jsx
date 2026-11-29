@@ -1,7 +1,20 @@
 import { Link } from 'react-router-dom'
+import { useReadingList } from '../context/ReadingListContext.jsx'
 
 function BookCard({ book }) {
   const isAvailable = book.availableCopies > 0
+  const { isInList, addBook, removeBook } = useReadingList()
+  const inList = isInList(book.id)
+
+  const handleToggleList = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (inList) {
+      removeBook(book.id)
+    } else {
+      addBook(book)
+    }
+  }
 
   return (
     <Link
@@ -19,6 +32,9 @@ function BookCard({ book }) {
           boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
           transition: 'box-shadow 0.15s ease, transform 0.15s ease',
           cursor: 'pointer',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.1)'
@@ -29,40 +45,61 @@ function BookCard({ book }) {
           e.currentTarget.style.transform = 'translateY(0)'
         }}
       >
-        {/* Genre tag */}
-        {book.genre && (
-          <div
+        <div>
+          {/* Top row: Genre tag and reading list button */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
+            {book.genre ? (
+              <span
+                style={{
+                  display: 'inline-block',
+                  background: '#eff6ff',
+                  color: '#1d4ed8',
+                  borderRadius: '20px',
+                  padding: '2px 10px',
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}
+              >
+                {book.genre.name}
+              </span>
+            ) : <span />}
+
+            <button
+              type="button"
+              onClick={handleToggleList}
+              title={inList ? 'Remove from reading list' : 'Add to reading list'}
+              style={{
+                border: 'none',
+                background: inList ? '#fef3c7' : '#f3f4f6',
+                color: inList ? '#b45309' : '#4b5563',
+                fontSize: '0.8rem',
+                fontWeight: '600',
+                padding: '4px 8px',
+                borderRadius: '6px',
+                cursor: 'pointer',
+              }}
+            >
+              {inList ? '✓ Saved' : '+ List'}
+            </button>
+          </div>
+
+          <h3
             style={{
-              display: 'inline-block',
-              background: '#eff6ff',
-              color: '#1d4ed8',
-              borderRadius: '20px',
-              padding: '2px 10px',
-              fontSize: '0.75rem',
-              fontWeight: '600',
-              marginBottom: '10px',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
+              fontSize: '1rem',
+              fontWeight: '700',
+              marginBottom: '4px',
+              lineHeight: '1.3',
             }}
           >
-            {book.genre.name}
-          </div>
-        )}
+            {book.title}
+          </h3>
 
-        <h3
-          style={{
-            fontSize: '1rem',
-            fontWeight: '700',
-            marginBottom: '4px',
-            lineHeight: '1.3',
-          }}
-        >
-          {book.title}
-        </h3>
-
-        <p style={{ color: '#6b7280', fontSize: '0.88rem', marginBottom: '14px' }}>
-          {book.author}
-        </p>
+          <p style={{ color: '#6b7280', fontSize: '0.88rem', marginBottom: '14px' }}>
+            {book.author}
+          </p>
+        </div>
 
         {/* Availability indicator */}
         <div
@@ -71,6 +108,7 @@ function BookCard({ book }) {
             alignItems: 'center',
             gap: '6px',
             fontSize: '0.82rem',
+            marginTop: '8px',
           }}
         >
           <span
