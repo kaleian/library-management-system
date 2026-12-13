@@ -6,11 +6,11 @@ This guide documents how to deploy the **Library Management System** stack (**Ne
 
 ## Architecture Overview
 
-| Layer | Directory | Target Host | Entry / Build Output |
+| Layer | Directory | Target Host | Live URL / Output |
 | :--- | :--- | :--- | :--- |
 | Database | `api/prisma/` | Neon PostgreSQL | Managed PostgreSQL 18 (`production` branch) |
-| Backend API | `api/` | Render / Railway | `dist/main.js` |
-| Frontend | `client/` | Vercel / Netlify | `dist/` (Static SPA) |
+| Backend API | `api/` | Render Web Service | https://library-management-backend-ad5y.onrender.com (`dist/main.js`) |
+| Frontend | `client/` | Render Static Site | https://library-management-client-3ja5.onrender.com (`dist/`) |
 
 ---
 
@@ -52,32 +52,34 @@ A [`render.yaml`](./render.yaml) Blueprint is included at the repository root so
 
 ---
 
-## 3. Frontend Deployment (`client/` on Vercel / Netlify)
+## 3. Frontend Deployment (`client/` on Render Static Site / Vercel)
 
 - **Root Directory:** `client`
-- **Framework Preset:** Vite
-- **Build Command:** `npm run build`
-- **Output Directory:** `dist`
+- **Build Command:** `npm install --include=dev && npm run build`
+- **Publish / Output Directory:** `dist`
 - **Required Environment Variables:**
-  - `VITE_API_URL` — Public URL of the deployed NestJS backend (e.g. `https://library-api.onrender.com`, without a trailing slash)
-- **SPA Routing:** `client/vercel.json` is configured with a catch-all rewrite to `/index.html` so refreshing dynamic routes like `/books/3` or `/manage/borrows` resolves cleanly instead of returning a static 404.
+  - `VITE_API_URL` — Public URL of the deployed NestJS backend (`https://library-management-backend-ad5y.onrender.com`, without a trailing slash)
+- **SPA Routing:** Configured in [`render.yaml`](./render.yaml) (`/* -> /index.html` rewrite) and [`client/vercel.json`](./client/vercel.json) so refreshing dynamic routes like `/books/3` or `/manage/borrows` resolves cleanly instead of returning a static 404.
 
 ---
 
-## Issues Resolved During Setup & Build Prep
+## Issues Resolved During Setup & Production Deployment
 
 1. **Neon Pooled vs. Direct Connection for Prisma Migrations**
-   - *Issue:* Running `prisma migrate dev` against Neon's `-pooler` hostname can hang or fail with `P1001` / PgBouncer session errors when managing shadow databases and advisory locks.
-   - *Fix:* Use Neon's direct (unpooled) connection string when applying Prisma migrations, while using the pooled connection string for application runtime.
+   - *Issue:* Running `prisma migrate dev` against Neon's `-pooler` hostname failed with `P1001` / PgBouncer session errors when managing shadow databases and locks.
+   - *Fix:* Used Neon's direct (unpooled) connection string when applying Prisma migrations locally and configured `DATABASE_URL` on Render using the direct unpooled string so `npx prisma migrate deploy` runs cleanly at startup.
 2. **Prisma Client Not Committed to Git**
-   - *Issue:* Deploying `nest build` alone crashes on startup if `@prisma/client` was not generated during build.
-   - *Fix:* Updated `api/package.json` `"build"` script to `"prisma generate && nest build"`.
-3. **NestJS 12 ESM (`"type": "module"`) & Vitest Decorator Metadata**
+   - *Issue:* Deploying `nest build` alone crashes on startup if `@prisma/client` is not regenerated during build.
+   - *Fix:* Updated `api/package.json` `"build"` script to `"prisma generate && nest build"` and used `--include=dev` on Render builds so `prisma`, `@nestjs/cli`, and `typescript` are installed.
+3. **Render Blueprint `sync: false` Missing `DATABASE_URL` on Initial Sync**
+   - *Issue:* The initial Blueprint deploy of the API failed on Render with Prisma error `P1012: Environment variable not found: DATABASE_URL` because `sync: false` secrets are not populated automatically by subsequent pushes.
+   - *Fix:* Provisioned the active backend service (`library-management-backend`, `srv-dcfb796gekts73agt66g`) directly via Render CLI (`render services create`) passing `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGIN`, then wired its live URL (`https://library-management-backend-ad5y.onrender.com`) into `render.yaml` for `library-management-client`.
+4. **NestJS 12 ESM (`"type": "module"`) & Vitest Decorator Metadata**
    - *Issue:* NestJS 12 uses ESM (`moduleResolution: nodenext` requiring `.js` relative imports), and Vitest's default transform stripped TypeScript `emitDecoratorMetadata` needed for Nest DI in tests.
-   - *Fix:* Configured `unplugin-swc` in `api/vitest.config.ts` and `api/vitest.config.e2e.ts` plus explicit `@Inject(...)` metadata on service constructors so all unit and e2e tests run cleanly under Vitest.
-4. **Cross-Origin Requests in Production**
-   - *Issue:* Frontend and backend run on separate origins (`localhost:5173` vs `localhost:3000`, and Vercel vs Render in production).
-   - *Fix:* Configured `api/src/main.ts` to read `CORS_ORIGIN` (comma-separated) when set in production while allowing local development origins when unset.
-5. **NPM Package Overrides for Scaffolded Dependencies**
+   - *Fix:* Configured `unplugin-swc` in `api/vitest.config.ts` and `api/vitest.config.e2e.ts` plus explicit `@Inject(...)` decorators on service constructors so all unit and e2e tests run cleanly under Vitest.
+5. **Cross-Origin Requests in Production**
+   - *Issue:* Frontend (`https://library-management-client-3ja5.onrender.com`) and backend (`https://library-management-backend-ad5y.onrender.com`) run on separate origins.
+   - *Fix:* Configured `api/src/main.ts` to read `CORS_ORIGIN` when set in production while allowing local development origins (`http://localhost:5173`) when unset.
+6. **NPM Package Overrides for Scaffolded Dependencies**
    - *Issue:* Certain transitive peer versions (`multer@2.4.0`, `pkg-types@2.4.0`, `vite@8.3.6`) were unavailable on the registry during install.
    - *Fix:* Pinned compatible versions (`vite@6.4.4`, `vitest@4.1.11`) and `overrides` (`multer@2.2.0`, `pkg-types@2.3.0`) in `package.json`.
