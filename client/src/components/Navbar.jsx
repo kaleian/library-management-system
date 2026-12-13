@@ -136,7 +136,7 @@ function Navbar() {
                   <Link
                     to="/manage/books"
                     onClick={() => setMenuOpen(false)}
-                    style={{ display: 'block', padding: '12px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem', borderBottom: '1px solid #f3f4f6' }}
+                    style={{ display: 'block', padding: '11px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem', borderBottom: '1px solid #f3f4f6' }}
                     onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
                     onMouseLeave={(e) => (e.target.style.background = '')}
                   >
@@ -145,11 +145,29 @@ function Navbar() {
                   <Link
                     to="/manage/genres"
                     onClick={() => setMenuOpen(false)}
-                    style={{ display: 'block', padding: '12px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem' }}
+                    style={{ display: 'block', padding: '11px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem', borderBottom: '1px solid #f3f4f6' }}
                     onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
                     onMouseLeave={(e) => (e.target.style.background = '')}
                   >
                     🗂️ Manage Genres
+                  </Link>
+                  <Link
+                    to="/manage/borrows"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ display: 'block', padding: '11px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem', borderBottom: '1px solid #f3f4f6' }}
+                    onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
+                    onMouseLeave={(e) => (e.target.style.background = '')}
+                  >
+                    📋 Borrow Requests
+                  </Link>
+                  <Link
+                    to="/manage/bookings"
+                    onClick={() => setMenuOpen(false)}
+                    style={{ display: 'block', padding: '11px 16px', textDecoration: 'none', color: '#374151', fontWeight: '600', fontSize: '0.9rem' }}
+                    onMouseEnter={(e) => (e.target.style.background = '#f9fafb')}
+                    onMouseLeave={(e) => (e.target.style.background = '')}
+                  >
+                    🗓️ Space Bookings
                   </Link>
                 </div>
               )}

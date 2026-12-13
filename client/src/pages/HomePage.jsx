@@ -21,11 +21,43 @@ function HomePage() {
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px' }}>
       {/* Header */}
-      <header style={{ marginBottom: '32px' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: '700', marginBottom: '4px' }}>
-          📚 Library Catalog
-        </h1>
-        <p style={{ color: '#6b7280' }}>Browse, search, and filter our collection</p>
+      <header
+        style={{
+          marginBottom: '28px',
+          background: 'linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%)',
+          border: '1px solid #dbeafe',
+          borderRadius: '14px',
+          padding: '24px 28px',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: '16px',
+        }}
+      >
+        <div>
+          <span
+            style={{
+              display: 'inline-block',
+              background: '#dbeafe',
+              color: '#1e40af',
+              fontSize: '0.75rem',
+              fontWeight: '700',
+              padding: '3px 10px',
+              borderRadius: '20px',
+              marginBottom: '8px',
+              letterSpacing: '0.04em',
+            }}
+          >
+            SDG 4 · QUALITY EDUCATION & OPEN KNOWLEDGE
+          </span>
+          <h1 style={{ fontSize: '2rem', fontWeight: '700', margin: '0 0 4px', color: '#0f172a' }}>
+            📚 Library Catalog
+          </h1>
+          <p style={{ color: '#475569', margin: 0 }}>
+            Browse books, read community reviews, save your reading list, and reserve quiet study spaces.
+          </p>
+        </div>
       </header>
 
       {/* Controls */}

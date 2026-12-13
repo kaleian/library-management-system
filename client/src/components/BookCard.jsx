@@ -6,6 +6,12 @@ function BookCard({ book }) {
   const { isInList, addBook, removeBook } = useReadingList()
   const inList = isInList(book.id)
 
+  const reviewCount = book.reviews?.length || 0
+  const avgRating =
+    reviewCount > 0
+      ? (book.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1)
+      : null
+
   const handleToggleList = (e) => {
     e.preventDefault()
     e.stopPropagation()
@@ -101,31 +107,40 @@ function BookCard({ book }) {
           </p>
         </div>
 
-        {/* Availability indicator */}
+        {/* Availability indicator + rating */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '6px',
             fontSize: '0.82rem',
             marginTop: '8px',
           }}
         >
-          <span
-            style={{
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              background: isAvailable ? '#16a34a' : '#dc2626',
-              display: 'inline-block',
-              flexShrink: 0,
-            }}
-          />
-          <span style={{ color: isAvailable ? '#16a34a' : '#dc2626' }}>
-            {isAvailable
-              ? `${book.availableCopies}/${book.totalCopies} available`
-              : 'Checked out'}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <span
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: isAvailable ? '#16a34a' : '#dc2626',
+                display: 'inline-block',
+                flexShrink: 0,
+              }}
+            />
+            <span style={{ color: isAvailable ? '#16a34a' : '#dc2626' }}>
+              {isAvailable
+                ? `${book.availableCopies}/${book.totalCopies} available`
+                : 'Checked out'}
+            </span>
+          </div>
+
+          {avgRating && (
+            <span style={{ color: '#b45309', fontWeight: '600', fontSize: '0.8rem' }}>
+              ★ {avgRating} ({reviewCount})
+            </span>
+          )}
         </div>
       </div>
     </Link>

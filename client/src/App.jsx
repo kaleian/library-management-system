@@ -11,6 +11,8 @@ import SpaceBookingPage from './pages/SpaceBookingPage.jsx'
 import ReadingListPage from './pages/ReadingListPage.jsx'
 import ManageBooksPage from './pages/ManageBooksPage.jsx'
 import ManageGenresPage from './pages/ManageGenresPage.jsx'
+import AdminBorrowRequests from './pages/admin/AdminBorrowRequests.jsx'
+import AdminBookings from './pages/admin/AdminBookings.jsx'
 
 function App() {
   return (
@@ -60,10 +62,50 @@ function App() {
           }
         />
         <Route
+          path="/admin/books"
+          element={
+            <LibrarianRoute>
+              <ManageBooksPage />
+            </LibrarianRoute>
+          }
+        />
+        <Route
           path="/manage/genres"
           element={
             <LibrarianRoute>
               <ManageGenresPage />
+            </LibrarianRoute>
+          }
+        />
+        <Route
+          path="/manage/borrows"
+          element={
+            <LibrarianRoute>
+              <AdminBorrowRequests />
+            </LibrarianRoute>
+          }
+        />
+        <Route
+          path="/admin/borrow-requests"
+          element={
+            <LibrarianRoute>
+              <AdminBorrowRequests />
+            </LibrarianRoute>
+          }
+        />
+        <Route
+          path="/manage/bookings"
+          element={
+            <LibrarianRoute>
+              <AdminBookings />
+            </LibrarianRoute>
+          }
+        />
+        <Route
+          path="/admin/bookings"
+          element={
+            <LibrarianRoute>
+              <AdminBookings />
             </LibrarianRoute>
           }
         />
