@@ -8,10 +8,11 @@ Aligned with **UN Sustainable Development Goal 4 (Quality Education)** — promo
 
 ## Live Deployment
 
-> Add your live deployment URLs here once deployed via the steps in [`DEPLOYMENT.md`](./DEPLOYMENT.md):
-> - **Frontend (Vercel / Netlify):** _Pending deployment (`http://localhost:5173` locally)_
-> - **Backend API (Render / Railway):** _Pending deployment (`http://localhost:3000` locally)_
-> - **Database (Neon PostgreSQL):** Provisioned on Neon (`production` branch)
+- **Frontend (Render Static Site):** https://library-management-client-3ja5.onrender.com
+- **Backend API (Render Web Service):** https://library-management-api-xv8h.onrender.com
+- **Database (Neon PostgreSQL):** Managed PostgreSQL 18 on Neon (`production` branch)
+
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) and [`render.yaml`](./render.yaml) for full deployment configuration.
 
 ---
 
