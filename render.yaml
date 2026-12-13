@@ -29,4 +29,4 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        value: https://library-management-api-xv8h.onrender.com
+        value: https://library-management-backend-ad5y.onrender.com

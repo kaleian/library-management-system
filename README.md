@@ -9,7 +9,7 @@ Aligned with **UN Sustainable Development Goal 4 (Quality Education)** — promo
 ## Live Deployment
 
 - **Frontend (Render Static Site):** https://library-management-client-3ja5.onrender.com
-- **Backend API (Render Web Service):** https://library-management-api-xv8h.onrender.com
+- **Backend API (Render Web Service):** https://library-management-backend-ad5y.onrender.com
 - **Database (Neon PostgreSQL):** Managed PostgreSQL 18 on Neon (`production` branch)
 
 See [`DEPLOYMENT.md`](./DEPLOYMENT.md) and [`render.yaml`](./render.yaml) for full deployment configuration.
