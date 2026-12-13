@@ -105,8 +105,56 @@ async function main() {
     });
   }
 
+  // Study spaces for room bookings
+  const spaces = [
+    {
+      name: 'Quiet Study Room A',
+      description: 'Individual quiet reading & study room with desk lamp and power.',
+      capacity: 2,
+      location: 'Floor 2 - East Wing',
+    },
+    {
+      name: 'Quiet Study Room B',
+      description: 'Individual quiet reading & study room near the archives.',
+      capacity: 2,
+      location: 'Floor 2 - East Wing',
+    },
+    {
+      name: 'Group Collaboration Pod 1',
+      description: 'Shared pod with whiteboard and large monitor.',
+      capacity: 6,
+      location: 'Floor 1 - Commons',
+    },
+    {
+      name: 'Group Collaboration Pod 2',
+      description: 'Shared pod for study groups and team meetings.',
+      capacity: 6,
+      location: 'Floor 1 - Commons',
+    },
+    {
+      name: 'Digital Media & Podcast Studio',
+      description: 'Sound-treated booth equipped with microphones and recording interface.',
+      capacity: 4,
+      location: 'Basement - Media Lab',
+    },
+    {
+      name: 'Community Conference Hall',
+      description: 'Large multipurpose room with projector and seating for workshops.',
+      capacity: 25,
+      location: 'Floor 3 - North Hall',
+    },
+  ];
+
+  for (const s of spaces) {
+    await prisma.space.upsert({
+      where: { name: s.name },
+      update: { description: s.description, capacity: s.capacity, location: s.location },
+      create: s,
+    });
+  }
+
   console.log(
-    `Seeded ${genres.length} genres, ${books.length} books, 2 users (${librarian.role}, ${patron.role}).`,
+    `Seeded ${genres.length} genres, ${books.length} books, 2 users (${librarian.role}, ${patron.role}), ${spaces.length} spaces.`,
   );
 }
 

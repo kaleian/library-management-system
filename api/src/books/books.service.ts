@@ -73,7 +73,10 @@ export class BooksService {
         skip,
         take: limit,
         orderBy: { title: 'asc' },
-        include: { genre: true },
+        include: {
+          genre: true,
+          reviews: { select: { rating: true } },
+        },
       }),
       this.prisma.book.count({ where }),
     ]);
